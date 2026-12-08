@@ -6,11 +6,12 @@
     "fetch": "node scripts/fetch.js",
     "download": "node scripts/download.js",
     "convert": "node scripts/convert.js",
+    "organisations": "node scripts/organisations.js",
     "search": "node scripts/generate-pdf-index.js && pagefind --site data",
     "search:serve": "node scripts/generate-pdf-index.js && pagefind --site data --serve",
     "query": "node scripts/query.js",
     "upload": "node scripts/upload.js",
-    "pipeline": "npm run fetch && npm run download && npm run convert && npm run search"
+    "pipeline": "npm run fetch && npm run download && npm run convert && npm run organisations && npm run search"
   },
   "dependencies": {
     "cheerio": "^1.0.0",

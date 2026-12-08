@@ -5,15 +5,16 @@ Pipeline to download, convert, search and query the opinions (*avis*) of the [Co
 ## Workflow
 
 ```
-fetch → download → convert → search
+fetch → download → convert → organisations → search
                               ↘ query
 ```
 
 1. **fetch** — scrapes the two HTML pages of the CAD and generates `data/avis.json`
 2. **download** — downloads all PDFs into `data/pdfs/<type>/<year>/`
 3. **convert** — converts each PDF to Markdown with YAML frontmatter in `data/markdown/` and to an HTML page in `data/html/`, and gathers the avis in a single document `data/avis.md` and in one document per type and year `data/corpus/<type>-<year>.md`, zipped in `data/corpus.zip`
-4. **search** — generates the search page `data/index.html` and the [Pagefind](https://pagefind.app) full-text index in `data/pagefind/`
-5. **query** — sends each Markdown file to Ollama with a prompt and saves the answers
+4. **organisations** — detects, for each article 10 avis, the organisation to which the request for communication was addressed, adds it to `data/avis.json` (field `organisation`) and counts the avis per organisation in `data/organisations.csv`
+5. **search** — generates the search page `data/index.html` and the [Pagefind](https://pagefind.app) full-text index in `data/pagefind/`
+6. **query** — sends each Markdown file to Ollama with a prompt and saves the answers
 
 ## Requirements
 
@@ -31,7 +32,7 @@ npm install
 
 ## Usage
 
-### Full pipeline (fetch + download + convert + search)
+### Full pipeline (fetch + download + convert + organisations + search)
 
 ```bash
 npm run pipeline
@@ -43,8 +44,30 @@ npm run pipeline
 npm run fetch      # → data/avis.json
 npm run download   # → data/pdfs/
 npm run convert    # → data/markdown/, data/html/, data/avis.md, data/corpus/
+npm run organisations  # → field "organisation" in data/avis.json, data/organisations.csv
 npm run search     # → data/index.html, data/pagefind/
 ```
+
+### Organisations concerned by the article 10 avis
+
+```bash
+npm run organisations              # add --verbose (node scripts/organisations.js --verbose) to list each avis
+```
+
+The organisation is detected in the introduction of each avis (Markdown text), after phrases such as
+« demande de communication datée du … à l’Institut national pour le patrimoine architectural (l’« INPA ») »
+or, in the 2019 avis, « s’est vu opposer … de la part de l’administration communale de … ». Names are then
+normalised (acronyms expanded, communes as « Administration communale de X », a ministry's service counted
+as the ministry, case and accent variants merged).
+
+Ministries are counted under their current name: the former names are listed in `MINISTRY_RENAMES`
+(`scripts/organisations.js`), e.g. « Ministère de la Santé » → « Ministère de la Santé et de la Sécurité sociale ».
+When it differs, the name written in the avis is kept in the field `organisationAsWritten`. A ministry that is
+neither in `MINISTRY_RENAMES` nor in `STABLE_MINISTRIES` is reported by the script, so that a new name is noticed.
+Avis whose wording cannot be parsed are listed by the script and can be set by hand in
+`scripts/organisations-overrides.json` (reference → organisation).
+
+`data/organisations.csv` contains the number of avis per organisation, most frequent first (`organisation,count,former_names`: `former_names` lists the former names merged into the organisation).
 
 ### Publication on data.public.lu
 
@@ -115,7 +138,8 @@ callRateDuration=1000
 
 ```
 data/
-  avis.json        index of all avis (reference, date, year, decision, PDF URL)
+  avis.json        index of all avis (reference, date, year, decision, PDF URL, organisation for art. 10)
+  organisations.csv number of article 10 avis per organisation
   pdfs/            downloaded PDFs (pdfs/<type>/<year>/)
   archives/        zip archives per type and year (npm run upload)
   markdown/        generated Markdown (frontmatter + extracted text)
@@ -131,6 +155,8 @@ scripts/
   fetch.js               HTML scraping
   download.js            PDF download
   convert.js             PDF → Markdown / HTML (with OCR, cleanup, removal of member names)
+  organisations.js       organisation concerned by each article 10 avis + statistics
+  organisations-overrides.json  organisations set by hand when the text cannot be parsed
   generate-pdf-index.js  search page
   query.js               Ollama queries
   upload.js              zip archives + publication on data.public.lu
