@@ -86,7 +86,8 @@ const html = `<!DOCTYPE html>
   <script src="pagefind/pagefind-component-ui.js" type="module"></script>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-    .download { margin: .5rem 0 1rem; }
+    footer { margin-top: 2rem; border-top: 1px solid #ddd; padding-top: 1rem; }
+    .download { margin: .5rem 0; }
     .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
     pagefind-summary { display: block; margin: .5rem 0; color: #555; }
     details { margin: .25rem 0; }
@@ -98,8 +99,6 @@ const html = `<!DOCTYPE html>
 <body>
   <h1>Avis de la Commission d'accès aux documents</h1>
   <p>Recherche plein texte dans ${avis.length} avis.</p>
-  ${corpusLink}
-  ${organisationsLink}
   <search>
     <!-- bundle-path is relative to the pagefind-component-ui.js script: also works under a sub-path (GitHub Pages) -->
     <pagefind-config bundle-path="./" preload></pagefind-config>
@@ -115,6 +114,11 @@ const html = `<!DOCTYPE html>
 
   <h2>Tous les avis</h2>
 ${sections}
+
+  <footer>
+    ${corpusLink}
+    ${organisationsLink}
+  </footer>
 </body>
 </html>
 `;
